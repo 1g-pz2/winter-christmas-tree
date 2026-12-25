@@ -2,6 +2,8 @@
 
 这是可直接由 GitHub Pages 托管的静态网页。入口为 `index.html`。
 
+原项目 christmas-cards 的版权归 dongliang 所有，使用 [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)。
+
 ## 更新
 
 编辑 `index.html` 并提交到 Pages 配置的分支。GitHub Pages 会自动重新发布。
