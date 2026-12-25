@@ -10,4 +10,4 @@
 
 ## 资源说明
 
-图片、字体和猫叫录音均内嵌。猫叫录音为 Dan Crosby（Dcrosby）的 [Meow.ogg](https://commons.wikimedia.org/wiki/File:Meow.ogg)，[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)，已转码为 MP3。原页面的外部字体请求已移除；背景音乐为页面内 Web Audio 实时合成的《团子大家族》钢琴旋律。请确保图片、字体及音乐拥有相应的公开使用权。
+首屏图片放在 `assets/` 目录，三维纸雕贺卡应用放在 `card-app.html`（打开信笺时才加载，避免首屏下载约 10 MB 单文件）。猫叫录音为 Dan Crosby（Dcrosby）的 [Meow.ogg](https://commons.wikimedia.org/wiki/File:Meow.ogg) 转码 MP3 内嵌。[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)。原页面的外部字体请求已移除；背景音乐为页面内 Web Audio 实时合成的《团子大家族》钢琴旋律。请确保图片、字体及音乐拥有相应的公开使用权。
