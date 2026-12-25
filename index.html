@@ -932,7 +932,7 @@ body.lit #sceneLit .aurora-layer{opacity:.94;transform:translateY(0);animation:a
 
 
 <div class="top-ctrls">
-  <button class="round-btn" id="musicBtn" type="button" role="switch" aria-checked="false" aria-label="背景音乐已关闭" style="display:none!important" aria-hidden="true">
+  <button class="round-btn" id="musicBtn" type="button" role="switch" aria-checked="false" aria-label="背景音乐开关：团子大家族钢琴版">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="16" r="2.8"/></svg>
   </button>
   <button class="round-btn" id="shareBtn" type="button" aria-label="分享给朋友">
@@ -1142,7 +1142,7 @@ body.lit #sceneLit .aurora-layer{opacity:.94;transform:translateY(0);animation:a
     <p class="foot-line">制作于二〇二六年冬</p>
     <p class="foot-wish">愿看到这一页的人，灯常亮，雪常落，人常在。</p>
 <p class="foot-wish" id="lateNote" hidden>夜深了，轻一点亮。</p>
-    <p class="foot-wish">背景音乐已关闭</p>
+    <p class="foot-wish">背景音乐《团子大家族》钢琴旋律 · 由页面实时合成</p>
   <p class="audio-credit">猫叫录音 <a href="https://commons.wikimedia.org/wiki/File:Meow.ogg">Meow.ogg</a>，Dan Crosby（Dcrosby），<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>。页面内为 MP3 转码。</p>
 </footer>
 </main>
@@ -1616,8 +1616,138 @@ document.getElementById('shareBtn').addEventListener('click', function(){
   }
 });
 
-/* Background music omitted for public hosting. */
-var music = window.__music = {ctx:null,on:false};
+/* ===== 背景音乐：《团子大家族》钢琴/八音盒旋律（Web Audio 页面内合成，点开才播放） ===== */
+var NF={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46};
+var RAW=[
+ [["F4","A4"],1],["G4",1],["C5",1],[["C5","G4"],1],["D5",1],[["E4","D5"],1],["E5",1],[["C5","A4"],.5],["G4",1.5],
+ [["F4","A4"],1],["G4",1],["C5",1],[["C5","G4"],1],["D5",1],[["C4","D5"],1],["E5",1],[["G4","B4","D5"],3],
+ [["F4","A4"],1],["G4",1],["C5",1],[["C5","G4"],1],["D5",1],[["E4","D5"],1],["E5",1],[["C5","A4"],.5],["G4",1.5],
+ ["G4",1],[["F4","A4"],1],["G4",1],["C5",1],["C5",1],["G4",1],["D5",1],[["C5","C4"],1],["G4",2],
+ [["F4","A4"],1],["G4",1],["C5",1],[["C5","G4"],1],["D5",1],[["E4","D5"],1],["E5",1],[["C5","A4"],.5],["G4",1.5],
+ [["F4","A4"],1],["G4",1],["C5",1],[["C5","G4"],1],["D5",1],[["C4","D5"],1],["E5",1],[["G4","B4","D5"],3],
+ [["F4","A4"],1],["G4",1],["C5",1],[["C5","G4"],1],["D5",1],[["E4","D5"],1],["E5",1],[["C5","A4"],.5],["G4",1.5],
+ ["G4",1],[["F4","A4"],1],["G4",1],["C5",1],["C5",1],["G4",1],["D5",1],[["C5","C4"],1],["G4",1],["B4",2],
+ [["D4","F5"],1],["E5",1],["C5",1],["A4",1],["C5",1],["D5",1],["A4",1],[["C5","C4"],2],
+ ["G4",1],["A4",1],["C5",2],
+ [["D4","F5"],1],["E5",1],["C5",1],["A4",1],["C5",1],["A4",1],[["C5","C4"],1],["G4",1],["A4",1],["C5",2],
+ [["D4","F5"],1],["E5",1],["C5",1],["A4",1],["C5",1],["A4",1],[["C5","C4"],1],["G4",1],["A4",1],["C5",2]
+];
+var MELODY=RAW.map(function(e){
+  var n=e[0];
+  var fs=Array.isArray(n)?n.map(function(x){return NF[x]}):[NF[n]];
+  return [fs,e[1]];
+});
+var BPM=112,BEAT=60/BPM;
+var music={ctx:null,master:null,on:false,timer:null,sources:[]};
+
+function playNote(freqs,t,dur,vel){
+  var ctx=music.ctx;
+  var decay=Math.max(dur*BEAT*0.92,0.85)+0.35;
+  freqs.forEach(function(f){
+    var g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(vel,t+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+decay);
+    g.connect(music.master);
+    var o1=ctx.createOscillator();o1.type='triangle';o1.frequency.value=f;
+    var g2=ctx.createGain();g2.gain.value=0.22;
+    var o2=ctx.createOscillator();o2.type='sine';o2.frequency.value=f*2;
+    o1.connect(g);o2.connect(g2);g2.connect(g);
+    o1.start(t);o1.stop(t+decay+0.05);
+    o2.start(t);o2.stop(t+decay+0.05);
+    music.sources.push({end:t+decay+0.1,nodes:[o1,o2]});
+  });
+}
+function scheduleSong(){
+  if(!music.on)return;
+  if(music.ctx.state!=='running'){music.timer=setTimeout(scheduleSong,500);return}
+  var now=music.ctx.currentTime;
+  music.sources=music.sources.filter(function(s){return s.end>now-1});
+  var t=now+0.15;
+  for(var i=0;i<MELODY.length;i++){
+    var ev=MELODY[i],dur=ev[1]*BEAT;
+    playNote(ev[0],t,dur,0.5);
+    playNote(ev[0].map(function(f){return f/2}),t,dur,0.1);
+    t+=dur;
+  }
+  music.timer=setTimeout(scheduleSong,(t-music.ctx.currentTime)*1000-250);
+}
+function startMusic(){
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC){toast('当前浏览器不支持页面音乐');return false}
+  if(!music.ctx)music.ctx=new AC();
+  if(music.ctx.state==='suspended')music.ctx.resume();
+  music.master=music.ctx.createGain();
+  music.master.gain.setValueAtTime(0.0001,music.ctx.currentTime);
+  music.master.gain.linearRampToValueAtTime(0.32,music.ctx.currentTime+0.9);
+  music.master.connect(music.ctx.destination);
+  music.on=true;
+  scheduleSong();
+  return true;
+}
+function stopMusic(){
+  music.on=false;
+  if(music.timer){clearTimeout(music.timer);music.timer=null}
+  if(!music.ctx)return;
+  var srcs=music.sources;music.sources=[];
+  try{music.master.gain.linearRampToValueAtTime(0.0001,music.ctx.currentTime+0.06)}catch(e){}
+  var m=music.master;
+  setTimeout(function(){
+    srcs.forEach(function(s){s.nodes.forEach(function(n){try{n.stop()}catch(e){}})});
+    try{m.disconnect()}catch(e){}
+  },140);
+}
+function iosMuteCheck(){
+  if(!/iPhone|iPad|iPod/i.test(navigator.userAgent))return;
+  try{
+    var an=music.ctx.createAnalyser();an.fftSize=256;
+    music.master.connect(an);
+    setTimeout(function(){
+      var d=new Uint8Array(an.frequencyBinCount);
+      an.getByteFrequencyData(d);
+      var sum=0;for(var i=0;i<d.length;i++)sum+=d[i];
+      if(sum===0&&music.on)toast('iPhone 若开着侧边静音键，音乐不响哦');
+      try{music.master.disconnect(an)}catch(e){}
+    },800);
+  }catch(e){}
+}
+var musicBtn=document.getElementById('musicBtn');
+function uiPlaying(on){
+  if(on){musicBtn.classList.add('playing');musicBtn.setAttribute('aria-checked','true')}
+  else{musicBtn.classList.remove('playing');musicBtn.setAttribute('aria-checked','false')}
+}
+var KICK_EVENTS=['pointerdown','touchstart','touchend','click','keydown'];
+var musicKick=null;
+function removeKick(){
+  if(!musicKick)return;
+  KICK_EVENTS.forEach(function(ev){document.removeEventListener(ev,musicKick,true)});
+  musicKick=null;
+}
+musicBtn.addEventListener('click',function(){
+  removeKick();
+  if(music.on){stopMusic();uiPlaying(false)}
+  else{if(startMusic()){uiPlaying(true);iosMuteCheck()}}
+});
+/* 音乐默认开启：先尝试直接播；被浏览器拦下时，页面任意位置的第一次点击/触摸会让音乐响起 */
+(function(){
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  musicKick=function(e){
+    if(musicBtn.contains(e.target))return;
+    if(!music.on){
+      if(startMusic()){uiPlaying(true);iosMuteCheck();removeKick()}
+    }else if(music.ctx&&music.ctx.state!=='running'){
+      try{music.ctx.resume()}catch(err){}
+    }
+  };
+  KICK_EVENTS.forEach(function(ev){document.addEventListener(ev,musicKick,true)});
+  if(!startMusic()){removeKick();return}
+  setTimeout(function(){
+    if(music.ctx.state==='running'){uiPlaying(true);iosMuteCheck();removeKick()}
+    else{stopMusic();toast('轻触屏幕任意位置，音乐即响')}
+  },500);
+})();
+window.__music = music;
 
 /* ===== 标题手绘线：进入视野时描一次 ===== */
 (function(){
