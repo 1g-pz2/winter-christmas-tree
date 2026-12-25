@@ -1143,7 +1143,6 @@ body.lit #sceneLit .aurora-layer{opacity:.94;transform:translateY(0);animation:a
     <p class="foot-wish">愿看到这一页的人，灯常亮，雪常落，人常在。</p>
 <p class="foot-wish" id="lateNote" hidden>夜深了，轻一点亮。</p>
     <p class="foot-wish">背景音乐《团子大家族》钢琴旋律 · 由页面实时合成</p>
-  <p class="audio-credit">猫叫录音 <a href="https://commons.wikimedia.org/wiki/File:Meow.ogg">Meow.ogg</a>，Dan Crosby（Dcrosby），<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>。页面内为 MP3 转码。</p>
 </footer>
 </main>
 
@@ -1985,7 +1984,9 @@ window.__addFlakes=addFlakes;window.__toast=toast;window.__meow=meow;window.__mu
   }
   window.__spawnGift=function(dx){
     var now=performance.now();
-    var phone=innerWidth<=640;if(now-last<(phone?4800:1500)||live>=(phone?1:10))return;
+    var phone=innerWidth<=640;
+    var _CW=document.documentElement.clientWidth||innerWidth,_GW=phone?28:40,_EDGE=14;
+    if(now-last<(phone?1300:1100)||live>=(phone?8:12)||dx<_EDGE||dx>_CW-_GW-_EDGE)return;
     last=now;live++;
     var g=document.createElement('div');
     g.className='gift';
