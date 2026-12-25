@@ -36,6 +36,8 @@ html,body{
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
 input{font-family:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+/* 去掉手机上点击圣诞树/小猫时浏览器画出的方框高亮 */
+#tree,#tree *,.pix-cat,.pix-cat *,.page-cat,.page-cat *{-webkit-tap-highlight-color:transparent;outline:none}
 
 /* ===== 背景层：夜空 / 月亮 / 星点 / 雪 / 颗粒 ===== */
 #sky{position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,var(--night-1) 0%,var(--night-2) 42%,var(--night-3) 74%,var(--night-4) 100%);transition:filter 1.8s ease}
